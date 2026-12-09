@@ -124,10 +124,10 @@ document.addEventListener('DOMContentLoaded', async function(){
                        else {
                           console.log(JSON.stringify(gevent));
                        }
-                   }
+                   });
                    gsocket.addEventListener("close", () => {
                        console.log("Notification API Websocket Closed");
-                   }
+                   });
                }
             }
 
