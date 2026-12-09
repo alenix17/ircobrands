@@ -372,9 +372,8 @@ async function subcribeTopic(token, channelId, convId) {
                 "Authorization": "Bearer " + token,
                 "Content-Type": "application/json"
             },
-            body: {
-                [{"id": topicId,"state": "Permitted"}]
-            }
+            body: JSON.stringfy([{"id": topicId,"state": "Permitted"}])
+            
         });
         let ret = await response.json();
         if(response.status === 200) {
