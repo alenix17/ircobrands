@@ -460,7 +460,7 @@ async function subscribeTopic(token, channelId, convId) {
                 "Authorization": "Bearer " + token,
                 "Content-Type": "application/json"
             },
-            body: JSON.stringfy([{"id": topicId,"state": "Permitted"}])
+            body: JSON.stringify([{"id": topicId,"state": "Permitted"}])
             
         });
         let ret = await response.json();
