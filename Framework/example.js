@@ -340,7 +340,8 @@ async function MakeGetConversationDetails(token, conversationId)
         });
         let ret = await response.json();
         if(response.status === 200) {
-           console.warn("ALG GetConversationDetails:\n" + JSON.stringify(ret));
+           //console.warn("ALG GetConversationDetails:\n" + JSON.stringify(ret));
+           ;
         }
         else {
            console.warn("ALG GetConversationDetails error:\n" + JSON.stringify(ret));
