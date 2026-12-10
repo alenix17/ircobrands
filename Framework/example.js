@@ -155,14 +155,18 @@ document.addEventListener('DOMContentLoaded', function(){
                          }
                          else {
                             console.log("ALG websocket message:" + JSON.stringify(gevent));
-                            if("transcripts" in gevent) {
-                                var arrJsonTranscripts = gevent.transcripts;
-                                for(var idx = 0; idx < arrJsonTranscripts.length; idx++) {
-                                    var text = "";
-                                    text = arrJsonTranscripts[idx].channel + ": " + arrJsonTranscripts[idx].decoratedTranscript;
-                                    console.log(text);
-                                    document.getElementById("transcript_events").insertAdjacentHTML("beforeend", "<li>" + text + "</li>");
-                                }
+                            if(gevent.hasOwnProperty("eventBody")) {
+                            var evtBody = gevent.eventBody;
+                            
+                               if(evtBody.hasOwnProperty("transcripts")) {
+                                  var arrJsonTranscripts = evtBody.transcripts;
+                                  for(var idx = 0; idx < arrJsonTranscripts.length; idx++) {
+                                     var text = "";
+                                     text = arrJsonTranscripts[idx].channel + ": " + arrJsonTranscripts[idx].decoratedTranscript;
+                                     console.log(text);
+                                     document.getElementById("transcript_events").insertAdjacentHTML("beforeend", "<li>" + text + "</li>");
+                                  }
+                               }
                             }
                          }
                    };
