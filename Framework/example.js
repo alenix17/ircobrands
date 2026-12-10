@@ -62,6 +62,7 @@ document.addEventListener('DOMContentLoaded', function(){
                     currentRecordingState = message.data.interaction.recordingState;
                     notifyRecordingStatus(currentRecordingState, true, null);
                     await MakeGetConversationDetails(currentAuthToken, convId);
+                    await subcribeTopic(currentAuthToken, channelId, convId);
                 } 
                 if(message.data.category == "disconnect" && currentRecordingState != null) {
                    notifyRecordingStatus(currentRecordingState, false, null);
@@ -100,7 +101,7 @@ document.addEventListener('DOMContentLoaded', function(){
                     hasReloadedWithClientId = false;
                     const iframe = document.getElementById("softphone");
                     console.log("FWK GUI LOGOUT...");
-                    await unsubscribeChannel(currentAuthToken, channelId);
+                    await unsubcribeChannel(currentAuthToken, channelId);
                     await waitUntilTokenRevoked(currentAuthToken);
                     connectUri = null;
                     channelId = null;
@@ -129,7 +130,7 @@ document.addEventListener('DOMContentLoaded', function(){
                console.log("ALG *** Genesys Cloud Auth Token: " + message);
                document.getElementById("accessToken").innerHTML = message.token;
                currentAuthToken = message.token;
-               connectUri = await subscribeChannel(currentAuthToken);
+               connectUri = await subcribeChannel(currentAuthToken);
                if(connectUri) {
                    console.log("*** Not API: " + connectUri);
                    console.log("*** Not API: " + channelId);
@@ -415,6 +416,9 @@ async function subcribeTopic(token, channelId, convId) {
     const checkUrl = "api/v2/notifications/channels/" + channelId + "/subscriptions?ignoreErrors=false";
     const topicId = "v2.conversations." + convId + ".transcription";
     let response = null;
+
+    if(!channelId)
+       return;
     
     try {
         response = await fetch(checkUrl, {
