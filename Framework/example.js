@@ -155,7 +155,7 @@ document.addEventListener('DOMContentLoaded', function(){
                          }
                          else {
                             console.log("ALG websocket message:" + JSON.stringify(gevent));
-                            if(Object.hasOwn(gevent, "transcripts")) {
+                            if("transcripts" in gevent) {
                                 var arrJsonTranscripts = gevent.transcripts;
                                 for(var idx = 0; idx < arrJsonTranscripts.length; idx++) {
                                     var text = "";
