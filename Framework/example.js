@@ -353,7 +353,7 @@ async function MakeGetConversationDetails(token, conversationId)
 }
 
 async function subcribeChannel(token) {
-    const checkUrl = "/api/v2/notifications/channels";
+    const checkUrl = "https://api.mypurecloud.de/api/v2/notifications/channels";
     let response = null;
     let connectUri = null;
     
@@ -383,7 +383,7 @@ async function subcribeChannel(token) {
 }
 
 async function unsubcribeChannel(token, channelId) {
-    const checkUrl = "/api/v2/notifications/channels/" + channelId + "/subscriptions";
+    const checkUrl = "https://api.mypurecloud.de/api/v2/notifications/channels/" + channelId + "/subscriptions";
     let response = null;
 
     if(!channelId)
@@ -413,7 +413,7 @@ async function unsubcribeChannel(token, channelId) {
 }
 
 async function subcribeTopic(token, channelId, convId) {
-    const checkUrl = "api/v2/notifications/channels/" + channelId + "/subscriptions?ignoreErrors=false";
+    const checkUrl = "https://api.mypurecloud.de/api/v2/notifications/channels/" + channelId + "/subscriptions?ignoreErrors=false";
     const topicId = "v2.conversations." + convId + ".transcription";
     let response = null;
 
