@@ -100,6 +100,10 @@ document.addEventListener('DOMContentLoaded', function(){
                 else if(message.data.category == "logout") {
                     hasReloadedWithClientId = false;
                     const iframe = document.getElementById("softphone");
+                    if(!gsocket) {
+                        gsocket.close();
+                        gsocket = null;
+                    }
                     console.log("FWK GUI LOGOUT...");
                     await unsubscribeChannel(currentAuthToken, channelId);
                     await waitUntilTokenRevoked(currentAuthToken);
@@ -112,10 +116,6 @@ document.addEventListener('DOMContentLoaded', function(){
                     //   currentAuthToken = null;
                     //   document.getElementById("accessToken").innerHTML = currentAuthToken;
                     //});
-                    if(!gsocket) {
-                        gsocket.close();
-                        gsocket = null;
-                    }
                     console.log("ALG *** : IFRAME RELOADED");
                 }
                 document.getElementById("userActionSubscriptionPayload").value = event.data;
@@ -162,8 +162,7 @@ document.addEventListener('DOMContentLoaded', function(){
                                   var arrJsonTranscripts = evtBody.transcripts;
                                   for(var idx = 0; idx < arrJsonTranscripts.length; idx++) {
                                      var text = "";
-                                     text = arrJsonTranscripts[idx].channel + ": " + arrJsonTranscripts[idx].alternatives.decoratedTranscript;
-                                     console.log(text);
+                                     text = arrJsonTranscripts[idx].channel + ": " + arrJsonTranscripts[idx].alternatives[0].decoratedTranscript;
                                      document.getElementById("transcript_events").insertAdjacentHTML("beforeend", "<li>" + text + "</li>");
                                   }
                                }
