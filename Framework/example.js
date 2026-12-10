@@ -480,10 +480,10 @@ function InitializeWebsocketListener(ws) {
            console.log("ALG websocket message:" + JSON.stringify(gevent));
         }
     };
-    ws.onclose" () => {
+    ws.onclose = () => {
         console.log("Notification API Websocket Closed");
     };
-    ws.onerror () => {
+    ws.onerror = (error) => {
         console.log("ALG Websocket Error");
     };
 }
