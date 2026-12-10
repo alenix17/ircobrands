@@ -155,6 +155,15 @@ document.addEventListener('DOMContentLoaded', function(){
                          }
                          else {
                             console.log("ALG websocket message:" + JSON.stringify(gevent));
+                            if(Object.hasOwn(gevent, "transcripts")) {
+                                var arrJsonTranscripts = gevent.transcripts;
+                                for(var idx = 0; idx < arrJsonTranscripts.length; idx++) {
+                                    var text = "";
+                                    text = arrJsonTranscripts[idx].channel + ": " + arrJsonTranscripts[idx].decoratedTranscript;
+                                    console.log(text);
+                                    document.getElementById("transcript_events").insertAdjacentHTML("beforeend", "<li>" + text + "</li>");
+                                }
+                            }
                          }
                    };
                    gsocket.onclose = () => {
