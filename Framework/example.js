@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', function(){
                     currentRecordingState = message.data.interaction.recordingState;
                     notifyRecordingStatus(currentRecordingState, true, null);
                     //await MakeGetConversationDetails(currentAuthToken, convId);
-                    await subscribeTopic(currentAuthToken, channelId, convId);
+                    subscribeTopic(currentAuthToken, channelId, convId);
                 } 
                 if(message.data.category == "disconnect" && currentRecordingState != null) {
                    notifyRecordingStatus(currentRecordingState, false, null);
@@ -444,7 +444,7 @@ async function subscribeTopic(token, channelId, convId) {
         }
     }
     catch(err) {
-        console.warn("ALG Subscribe Topic error: " + response.statusText);
+        console.warn("ALG Subscribe Topic error);
     }
     return;
 }
