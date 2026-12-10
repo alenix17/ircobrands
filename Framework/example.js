@@ -162,7 +162,7 @@ document.addEventListener('DOMContentLoaded', function(){
                                   var arrJsonTranscripts = evtBody.transcripts;
                                   for(var idx = 0; idx < arrJsonTranscripts.length; idx++) {
                                      var text = "";
-                                     text = arrJsonTranscripts[idx].channel + ": " + arrJsonTranscripts[idx].decoratedTranscript;
+                                     text = arrJsonTranscripts[idx].channel + ": " + arrJsonTranscripts[idx].alternatives.decoratedTranscript;
                                      console.log(text);
                                      document.getElementById("transcript_events").insertAdjacentHTML("beforeend", "<li>" + text + "</li>");
                                   }
