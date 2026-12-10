@@ -135,7 +135,7 @@ document.addEventListener('DOMContentLoaded', function(){
                    console.log("*** Not API: " + connectUri);
                    console.log("*** Not API: " + channelId);
                    console.log("*** Not API: " + channelExpire);
-                   gsocket = await CreateNoficationApiSocket(connectUri);
+                   gsocket = CreateNoficationApiSocket(connectUri);
                    InitializeWebSocket(gsocket);
                }
             }
@@ -449,11 +449,12 @@ async function subscribeTopic(token, channelId, convId) {
     return;
 }
 
-async function CreateNoficationApiSocket(uri)
+function CreateNoficationApiSocket(uri)
 {
     let mywebsocket = null;
     try {
         mywebsocket = new WebSocket(uri);
+        console.log("ALG websocket created");
     }
     catch(err) {
         console.log("WebSocket error");
