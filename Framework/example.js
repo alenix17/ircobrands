@@ -468,7 +468,7 @@ function InitializeWebsocketListener(ws) {
            console.log("SENT: ping:");
            ws.send(JSON.stringify({"message": "ping"}));
         }, 15000);
-    });
+    };
     ws.onmessage = (evt) {
         const gevent = JSON.parse(evt.data);
         if(gevent.topicName == "channel.metadata" && gevent.eventBody.message == "WebSocket Heartbeat") {
@@ -479,13 +479,13 @@ function InitializeWebsocketListener(ws) {
         else {
            console.log("ALG websocket message:" + JSON.stringify(gevent));
         }
-    });
+    };
     ws.onclose" () => {
         console.log("Notification API Websocket Closed");
-    });
+    };
     ws.onerror () => {
         console.log("ALG Websocket Error");
-    });
+    };
 }
 
 async function waitUntilTokenRevoked(token) {
