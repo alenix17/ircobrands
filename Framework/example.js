@@ -61,6 +61,7 @@ document.addEventListener('DOMContentLoaded', function(){
                     let convId = message.data.interaction.id;
                     currentRecordingState = message.data.interaction.recordingState;
                     notifyRecordingStatus(currentRecordingState, true, null);
+                    document.getElementById("transcript_events").innerHTML = "";
                     //await MakeGetConversationDetails(currentAuthToken, convId);
                     await subscribeTopic(currentAuthToken, channelId, convId);
                 } 
@@ -156,8 +157,7 @@ document.addEventListener('DOMContentLoaded', function(){
                          else {
                             console.log("ALG websocket message:" + JSON.stringify(gevent));
                             if(gevent.hasOwnProperty("eventBody")) {
-                            var evtBody = gevent.eventBody;
-                            
+                               var evtBody = gevent.eventBody;
                                if(evtBody.hasOwnProperty("transcripts")) {
                                   var arrJsonTranscripts = evtBody.transcripts;
                                   for(var idx = 0; idx < arrJsonTranscripts.length; idx++) {
@@ -165,6 +165,10 @@ document.addEventListener('DOMContentLoaded', function(){
                                      text = arrJsonTranscripts[idx].channel + ": " + arrJsonTranscripts[idx].alternatives[0].decoratedTranscript;
                                      document.getElementById("transcript_events").insertAdjacentHTML("beforeend", "<li>" + text + "</li>");
                                   }
+                               }
+                               else if(evtBody.status.status == "SESSION_ENDED") {
+                                    var text = "--- SESSION_ENDED: Transcript offsetMS: " + Integer.ToString(evtBody.status.offsetMS) + " ---";
+                                    document.getElementById("transcript_events").insertAdjacentHTML("beforeend", "<li>"text"</li>");
                                }
                             }
                          }
