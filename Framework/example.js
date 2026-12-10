@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', function(){
                     currentRecordingState = message.data.interaction.recordingState;
                     notifyRecordingStatus(currentRecordingState, true, null);
                     //await MakeGetConversationDetails(currentAuthToken, convId);
-                    subscribeTopic(currentAuthToken, channelId, convId);
+                    await subscribeTopic(currentAuthToken, channelId, convId);
                 } 
                 if(message.data.category == "disconnect" && currentRecordingState != null) {
                    notifyRecordingStatus(currentRecordingState, false, null);
