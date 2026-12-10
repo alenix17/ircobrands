@@ -90,6 +90,7 @@ document.addEventListener('DOMContentLoaded', function(){
             } else if(message.type == "userActionSubscription"){
                 if(!hasReloadedWithClientId && message.data.category == "login") {
                     hasReloadedWithClientId = true;
+                    gsocket = null;
                     const iframe = document.getElementById("softphone");
                     //iframe.src = "https://apps.mypurecloud.de/crm/embeddableFramework.html?enableFrameworkClientId=true&dedicatedLoginWindow=true&orgName=psemeaconsulting07&provider=okta&orgName=psemeaconsulting07&target=87d3fd92-ccfa-4f4c-92a0-9779fc458b32&prompt=";
                     console.log("FWK GUI LOGIN: IFRAME RELOADED");
@@ -103,7 +104,6 @@ document.addEventListener('DOMContentLoaded', function(){
                     const iframe = document.getElementById("softphone");
                     if(!gsocket) {
                         gsocket.close();
-                        gsocket = null;
                     }
                     console.log("FWK GUI LOGOUT...");
                     await unsubscribeChannel(currentAuthToken, channelId);
