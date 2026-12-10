@@ -2,6 +2,9 @@ let hasReloadedWithClientId = false;
 let currentAuthToken = null;
 let currentRecordingState = null;
 let displayRecordingState = false;
+let connectUri = null;
+let channelId = null;
+let channelExpire = null;
 
 document.addEventListener('DOMContentLoaded', function(){
     
@@ -96,7 +99,11 @@ document.addEventListener('DOMContentLoaded', function(){
                     hasReloadedWithClientId = false;
                     const iframe = document.getElementById("softphone");
                     console.log("FWK GUI LOGOUT...");
+                    await unsubscribeChannel(currentAuthToken, channelId);
                     await waitUntilTokenRevoked(currentAuthToken);
+                    connectUri = null;
+                    channelId = null;
+                    channelExpire = null;
                     currentAuthToken = null;
                     document.getElementById("accessToken").innerHTML = currentAuthToken;
                     //waitUntilTokenRevoked(currentAuthToken).then(function () {
@@ -117,6 +124,30 @@ document.addEventListener('DOMContentLoaded', function(){
                console.log("ALG *** Genesys Cloud Auth Token: " + message);
                document.getElementById("accessToken").innerHTML = message.token;
                currentAuthToken = message.token;
+               connectUri = await subscribeChannel(currentAuthToken);
+               if(connectUri) {
+                   gsocket = await CreateNoficationApiSocket(connectUri);
+                   gsocket.addEventListener("open", () => {
+                        console.log("Notification API Websocket CONNECTED");
+                        pingInterval = setInterval(() => {
+                              console.log("SENT: ping:");
+                              gsocket.send(JSON.stringify({"message": "ping"}));
+                        }, 15000);
+                   });
+                   gsocket.addEventListener("message", async function (evt) {
+                       const gevent = JSON.parse(evt.data);
+                       if(gevent.topicName == "channel.metadata" && gevent.eventBody.message == "WebSocket Heartbeat") {
+                          await gsocket.send(JSON.stringify({"message": "heartbeat response"});
+                       }
+                       else {
+                          console.log(JSON.stringify(gevent));
+                       }
+                   });
+                   gsocket.addEventListener("close", () => {
+                       console.log("Notification API Websocket Closed");
+                   });
+               }
+
             }
         }
     });
@@ -327,6 +358,96 @@ async function MakeGetConversationDetails(token, conversationId)
     }
     catch(err) {
         console.warn("ALG GetConversationDetails: " + response.statusText);
+    }
+    return;
+}
+
+async function subcribeChannel(token) {
+    const checkUrl = "/api/v2/notifications/channels";
+    let response = null;
+    let connectUri = null;
+    
+    try {
+        response = await fetch(checkUrl, {
+            method: "POST",
+            headers: {
+                "Host": "api.mypurecloud.de",
+                "Authorization": "Bearer " + token,
+                "Content-Type": "application/json"
+            }
+        });
+        let ret = await response.json();
+        if(response.status === 200) {
+           connectUri = ret.connectUri;
+           channelId = ret.id;
+           channelExpire = ret.expires;
+        }
+        else {
+           console.warn("ALG Notification Channel error:\n" + JSON.stringify(ret));
+        }
+    }
+    catch(err) {
+        console.warn("ALG Notification Channel error: " + response.statusText);
+    }
+    return connectUri;
+}
+
+async function unsubcribeChannel(token, channelId) {
+    const checkUrl = "/api/v2/notifications/channels/" + channelId + "/subscriptions";
+    let response = null;
+
+    if(!channelId)
+        return;
+    
+    try {
+        response = await fetch(checkUrl, {
+            method: "DELETE",
+            headers: {
+                "Host": "api.mypurecloud.de",
+                "Authorization": "Bearer " + token,
+                "Content-Type": "application/json"
+            }
+        });
+        let ret = await response.json();
+        if(response.status === 200) {
+           console.warn("ALG Notification Channel Unsubscribed:\n" + JSON.stringify(ret));
+        }
+        else {
+           console.warn("ALG Notification Channel error:\n" + JSON.stringify(ret));
+        }
+    }
+    catch(err) {
+        console.warn("ALG Notification Channel error: " + response.statusText);
+    }
+    return;
+}
+
+async function subcribeTopic(token, channelId, convId) {
+    const checkUrl = "api/v2/notifications/channels/" + channelId + "/subscriptions?ignoreErrors=false";
+    const topicId = "v2.conversations." + convId + ".transcription";
+    let response = null;
+    
+    try {
+        response = await fetch(checkUrl, {
+            method: "POST",
+            headers: {
+                "Host": "api.mypurecloud.de",
+                "Authorization": "Bearer " + token,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringfy([{"id": topicId,"state": "Permitted"}])
+            
+        });
+        let ret = await response.json();
+        if(response.status === 200) {
+           console.warn("ALG Topic subscribed\n" + JSON.stringify(ret));
+        }
+        else {
+           console.warn("ALG Subscribe Topic Error:\n" + JSON.stringify(ret));
+        }
+    }
+    catch(err) {
+        console.warn("ALG Subscribe Topic error: " + response.statusText);
     }
     return;
 }
