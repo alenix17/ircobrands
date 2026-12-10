@@ -168,7 +168,7 @@ document.addEventListener('DOMContentLoaded', function(){
                                }
                                else if(evtBody.status.status == "SESSION_ENDED") {
                                     var text = "--- SESSION_ENDED: Transcript offsetMS: " + Integer.ToString(evtBody.status.offsetMS) + " ---";
-                                    document.getElementById("transcript_events").insertAdjacentHTML("beforeend", "<li>"text"</li>");
+                                    document.getElementById("transcript_events").insertAdjacentHTML("beforeend", "<li>" + text + "</li>");
                                }
                             }
                          }
