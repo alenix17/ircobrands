@@ -136,7 +136,32 @@ document.addEventListener('DOMContentLoaded', function(){
                    console.log("*** Not API: " + channelId);
                    console.log("*** Not API: " + channelExpire);
                    gsocket = CreateNoficationApiSocket(connectUri);
-                   InitializeWebSocket(gsocket);
+                   gsocket.onopen = () => {
+                          console.log("Notification API Websocket CONNECTED");
+                          setInterval(() => {
+                             console.log("SENT: ping:");
+                             gsocket.send(JSON.stringify({"message": "ping"}));
+                          }, 15000);
+                   };
+                   gsocket.onmessage = (evt) => {
+                         const gevent = JSON.parse(evt.data);
+                         if(gevent.topicName == "channel.metadata" && gevent.eventBody.message == "WebSocket Heartbeat") {
+                            console.log("ALG: websocket heartbeat");
+                            gsocket.send(JSON.stringify({"message": "heartbeat response"}));
+                            console.log("ALG: websocket heartbeat response sent");
+                         }
+                         else {
+                            console.log("ALG websocket message:" + JSON.stringify(gevent));
+                         }
+                   };
+                   gsocket.onclose = () => {
+                        console.log("Notification API Websocket Closed");
+                   };
+                   gsocket.onerror = (error) => {
+                         console.log("ALG Websocket Error");
+                   };
+
+                   //InitializeWebSocket(gsocket);
                }
             }
         }
@@ -463,28 +488,28 @@ function CreateNoficationApiSocket(uri)
 }
 
 function InitializeWebsocketListener(ws) {
-    ws.onopen = () => {
+    gsocket.onopen = () => {
         console.log("Notification API Websocket CONNECTED");
         setInterval(() => {
            console.log("SENT: ping:");
-           ws.send(JSON.stringify({"message": "ping"}));
+           gsocket.send(JSON.stringify({"message": "ping"}));
         }, 15000);
     };
-    ws.onmessage = (evt) => {
+    gsocket.onmessage = (evt) => {
         const gevent = JSON.parse(evt.data);
         if(gevent.topicName == "channel.metadata" && gevent.eventBody.message == "WebSocket Heartbeat") {
            console.log("ALG: websocket heartbeat");
-           ws.send(JSON.stringify({"message": "heartbeat response"}));
+           gsocket.send(JSON.stringify({"message": "heartbeat response"}));
            console.log("ALG: websocket heartbeat response sent");
         }
         else {
            console.log("ALG websocket message:" + JSON.stringify(gevent));
         }
     };
-    ws.onclose = () => {
+    gsocket.onclose = () => {
         console.log("Notification API Websocket Closed");
     };
-    ws.onerror = (error) => {
+    gsocket.onerror = (error) => {
         console.log("ALG Websocket Error");
     };
 }
