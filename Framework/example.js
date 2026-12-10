@@ -454,7 +454,7 @@ async function CreateNoficationApiSocket(uri)
 }
 
 async function InitializeWebsocketListener(ws) {
-    ws.addEventListener("open", () => {
+    ws.addEventListener("open", async () => {
         console.log("Notification API Websocket CONNECTED");
         setInterval(() => {
            console.log("SENT: ping:");
