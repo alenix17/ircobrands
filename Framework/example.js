@@ -469,7 +469,7 @@ function InitializeWebsocketListener(ws) {
            ws.send(JSON.stringify({"message": "ping"}));
         }, 15000);
     };
-    ws.onmessage = (evt) {
+    ws.onmessage = (evt) => {
         const gevent = JSON.parse(evt.data);
         if(gevent.topicName == "channel.metadata" && gevent.eventBody.message == "WebSocket Heartbeat") {
            console.log("ALG: websocket heartbeat");
