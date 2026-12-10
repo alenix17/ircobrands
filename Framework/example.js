@@ -61,8 +61,8 @@ document.addEventListener('DOMContentLoaded', function(){
                     let convId = message.data.interaction.id;
                     currentRecordingState = message.data.interaction.recordingState;
                     notifyRecordingStatus(currentRecordingState, true, null);
-                    await MakeGetConversationDetails(currentAuthToken, convId);
-                    await subcribeTopic(currentAuthToken, channelId, convId);
+                    //await MakeGetConversationDetails(currentAuthToken, convId);
+                    await subscribeTopic(currentAuthToken, channelId, convId);
                 } 
                 if(message.data.category == "disconnect" && currentRecordingState != null) {
                    notifyRecordingStatus(currentRecordingState, false, null);
@@ -101,7 +101,7 @@ document.addEventListener('DOMContentLoaded', function(){
                     hasReloadedWithClientId = false;
                     const iframe = document.getElementById("softphone");
                     console.log("FWK GUI LOGOUT...");
-                    await unsubcribeChannel(currentAuthToken, channelId);
+                    await unsubscribeChannel(currentAuthToken, channelId);
                     await waitUntilTokenRevoked(currentAuthToken);
                     connectUri = null;
                     channelId = null;
@@ -130,7 +130,7 @@ document.addEventListener('DOMContentLoaded', function(){
                console.log("ALG *** Genesys Cloud Auth Token: " + message);
                document.getElementById("accessToken").innerHTML = message.token;
                currentAuthToken = message.token;
-               connectUri = await subcribeChannel(currentAuthToken);
+               connectUri = await subscribeChannel(currentAuthToken);
                if(connectUri) {
                    console.log("*** Not API: " + connectUri);
                    console.log("*** Not API: " + channelId);
@@ -353,7 +353,7 @@ async function MakeGetConversationDetails(token, conversationId)
     return;
 }
 
-async function subcribeChannel(token) {
+async function subscribeChannel(token) {
     const checkUrl = "https://api.mypurecloud.de/api/v2/notifications/channels";
     let response = null;
     let connectUri = null;
@@ -383,7 +383,7 @@ async function subcribeChannel(token) {
     return connectUri;
 }
 
-async function unsubcribeChannel(token, channelId) {
+async function unsubscribeChannel(token, channelId) {
     const checkUrl = "https://api.mypurecloud.de/api/v2/notifications/channels/" + channelId + "/subscriptions";
     let response = null;
 
@@ -413,14 +413,17 @@ async function unsubcribeChannel(token, channelId) {
     return;
 }
 
-async function subcribeTopic(token, channelId, convId) {
-    const checkUrl = "https://api.mypurecloud.de/api/v2/notifications/channels/" + channelId + "/subscriptions?ignoreErrors=false";
+async function subscribeTopic(token, channelId, convId) {
+    const checkUrl = "https://api.mypurecloud.de/api/v2/notifications/channels/" + channelId + "/subscriptions?ignoreErrors=true";
     const topicId = "v2.conversations." + convId + ".transcription";
     let response = null;
 
-    if(!channelId)
+    if(!channelId) {
+       console.warn("ALG * : channel Id Null");
        return;
-    
+    }
+    console.warn("ALG * : try to subscribe channel");
+
     try {
         response = await fetch(checkUrl, {
             method: "POST",
@@ -434,10 +437,10 @@ async function subcribeTopic(token, channelId, convId) {
         });
         let ret = await response.json();
         if(response.status === 200) {
-           console.warn("ALG Topic subscribed\n" + JSON.stringify(ret));
+           console.warn("ALG Topic subscribed: " + JSON.stringify(ret));
         }
         else {
-           console.warn("ALG Subscribe Topic Error:\n" + JSON.stringify(ret));
+           console.warn("ALG Subscribe Topic Error: " + JSON.stringify(ret));
         }
     }
     catch(err) {
@@ -469,7 +472,9 @@ async function InitializeWebsocketListener(ws) {
     ws.addEventListener("message", async function (evt) {
         const gevent = JSON.parse(evt.data);
         if(gevent.topicName == "channel.metadata" && gevent.eventBody.message == "WebSocket Heartbeat") {
+           console.log("ALG: websocket heartbeat");
            await ws.send(JSON.stringify({"message": "heartbeat response"}));
+           console.log("ALG: websocket heartbeat response sent");
         }
         else {
            console.log("ALG websocket message:" + JSON.stringify(gevent));
