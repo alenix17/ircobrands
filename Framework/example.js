@@ -113,7 +113,7 @@ document.addEventListener('DOMContentLoaded', function(){
                     //   document.getElementById("accessToken").innerHTML = currentAuthToken;
                     //});
                     if(!gsocket) {
-                        await gsocket.close();
+                        gsocket.close();
                         gsocket = null;
                     }
                     console.log("ALG *** : IFRAME RELOADED");
@@ -461,29 +461,29 @@ async function CreateNoficationApiSocket(uri)
     return mywebsocket;  
 }
 
-async function InitializeWebsocketListener(ws) {
-    ws.addEventListener("open", () => {
+function InitializeWebsocketListener(ws) {
+    ws.onopen = () => {
         console.log("Notification API Websocket CONNECTED");
         setInterval(() => {
            console.log("SENT: ping:");
            ws.send(JSON.stringify({"message": "ping"}));
         }, 15000);
     });
-    ws.addEventListener("message", async function (evt) {
+    ws.onmessage = (evt) {
         const gevent = JSON.parse(evt.data);
         if(gevent.topicName == "channel.metadata" && gevent.eventBody.message == "WebSocket Heartbeat") {
            console.log("ALG: websocket heartbeat");
-           await ws.send(JSON.stringify({"message": "heartbeat response"}));
+           ws.send(JSON.stringify({"message": "heartbeat response"}));
            console.log("ALG: websocket heartbeat response sent");
         }
         else {
            console.log("ALG websocket message:" + JSON.stringify(gevent));
         }
     });
-    ws.addEventListener("close", () => {
+    ws.onclose" () => {
         console.log("Notification API Websocket Closed");
     });
-    ws.addEventListener("error", () => {
+    ws.onerror () => {
         console.log("ALG Websocket Error");
     });
 }
