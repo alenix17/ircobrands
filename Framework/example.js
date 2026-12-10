@@ -458,23 +458,23 @@ async function InitializeWebsocketListener(ws) {
         console.log("Notification API Websocket CONNECTED");
         setInterval(() => {
            console.log("SENT: ping:");
-           ws.send(JSON.stringify({"message": "ping"}));
+           await ws.send(JSON.stringify({"message": "ping"}));
         }, 15000);
     });
     ws.addEventListener("message", async function (evt) {
         const gevent = JSON.parse(evt.data);
         if(gevent.topicName == "channel.metadata" && gevent.eventBody.message == "WebSocket Heartbeat") {
-           await ws.send(JSON.stringify({"message": "heartbeat response"});
+           await ws.send(JSON.stringify({"message": "heartbeat response"}));
         }
         else {
-           console.log(JSON.stringify(gevent));
+           console.log("ALG websocket message:" + JSON.stringify(gevent));
         }
     });
     ws.addEventListener("close", () => {
         console.log("Notification API Websocket Closed");
     });
     ws.addEventListener("error", () = {
-        console.log("ALG Websocket Error
+        console.log("ALG Websocket Error);
     });
 }
 
