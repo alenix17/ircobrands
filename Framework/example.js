@@ -136,7 +136,7 @@ document.addEventListener('DOMContentLoaded', function(){
                    console.log("*** Not API: " + channelId);
                    console.log("*** Not API: " + channelExpire);
                    gsocket = await CreateNoficationApiSocket(connectUri);
-                   await InitializeWebSocket(gsocket);
+                   InitializeWebSocket(gsocket);
                }
             }
         }
