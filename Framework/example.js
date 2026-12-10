@@ -474,7 +474,7 @@ async function InitializeWebsocketListener(ws) {
         console.log("Notification API Websocket Closed");
     });
     ws.addEventListener("error", () => {
-        console.log("ALG Websocket Error);
+        console.log("ALG Websocket Error");
     });
 }
 
