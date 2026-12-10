@@ -135,7 +135,10 @@ document.addEventListener('DOMContentLoaded', function(){
                    console.log("*** Not API: " + connectUri);
                    console.log("*** Not API: " + channelId);
                    console.log("*** Not API: " + channelExpire);
-                   gsocket = CreateNoficationApiSocket(connectUri);
+                   //gsocket = CreateNoficationApiSocket(connectUri);
+                   gsocket = new WebSocket(connectUri);
+                   console.log("ALG websocket created");
+
                    gsocket.onopen = () => {
                           console.log("Notification API Websocket CONNECTED");
                           setInterval(() => {
@@ -403,7 +406,7 @@ async function subscribeChannel(token) {
         }
     }
     catch(err) {
-        console.warn("ALG Notification Channel error: " + response.statusText);
+        console.warn("ALG Notification Channel error: ");
     }
     return connectUri;
 }
@@ -433,7 +436,7 @@ async function unsubscribeChannel(token, channelId) {
         }
     }
     catch(err) {
-        console.warn("ALG Notification Channel error: " + response.statusText);
+        console.warn("ALG Notification Channel error ");
     }
     return;
 }
@@ -469,7 +472,7 @@ async function subscribeTopic(token, channelId, convId) {
         }
     }
     catch(err) {
-        console.warn("ALG Subscribe Topic error);
+        console.warn("ALG Subscribe Topic error");
     }
     return;
 }
