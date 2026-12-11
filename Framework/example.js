@@ -170,7 +170,8 @@ document.addEventListener('DOMContentLoaded', function(){
                                if(evtStatus.hasOwnProperty("status")) {
                                   console.log("Transcription Status: " + evtStatus.status);
                                   if(evtStatus.status == "SESSION_ENDED") {
-                                     document.getElementById("transcript_events").insertAdjacentHTML("beforeend", "<li> --- SESSION_ENDED --- </li>");
+                                     var text = evtStatus.status + ": offsetMS=" + evtStatus.offsetMs;
+                                     document.getElementById("transcript_events").insertAdjacentHTML("beforeend", "<li> --- " + text + " --- </li>");
                                   }
                                }
                             }
